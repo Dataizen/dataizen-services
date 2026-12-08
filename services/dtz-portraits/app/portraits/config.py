@@ -22,7 +22,7 @@ LAYOUT_CARDS = DATA / "layout_cards.json"
 _GAB = Path(__file__).resolve().parent / "gabarit"
 LOGO = _GAB / "logo_bfc.png"              # pastille ICI 2050 (en-tête des pages)
 LOGO_REGION = _GAB / "logo_region.jpeg"   # logo noir RÉGION BFC (couverture)
-INFOG_ECO1 = _GAB / "infographie_eco1.png"  # schéma PRODUIRE/CAPTER/FIXER (sans chiffres)
+INFOG_ECO1 = _GAB / "infographie_eco1_contenu.png"  # schéma PRODUIRE/CAPTER/FIXER recadré sur le contenu (sans chiffres)
 SORTIE = Path(os.environ.get("PORTRAITS_OUT") or (RACINE / "out")).resolve()
 
 # Niveau de territoire choisi -> nom de la colonne code dans les fichiers sources.

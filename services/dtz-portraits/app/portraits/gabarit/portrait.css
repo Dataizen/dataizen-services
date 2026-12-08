@@ -29,13 +29,18 @@ html, body { font-family: Arial, "Helvetica Neue", sans-serif; color: #111; }
   z-index: 0;
 }
 
-/* Bande thématique verticale (ex. POPULATION) */
+/* Bandeau blanc de l'en-tête (haut de page), comme le gabarit cible : le titre, le kicker
+   et le logo se détachent sur blanc, le reste de la page reste gris clair. */
+.entete-fond { background: #fff; z-index: 0; }
+
+/* Bande thématique verticale (ex. POPULATION) : libellé calé EN HAUT, gras, en bleu-gris
+   clair (#AEC9D6) comme le gabarit cible. */
 .bande {
-  background: #0D2D52; color: rgba(255,255,255,.92);
+  background: #0D2D52; color: #AEC9D6;
   writing-mode: vertical-rl; transform: rotate(180deg);
-  display: flex; align-items: center; justify-content: center;
-  font-weight: 800; letter-spacing: 3px; font-size: 17pt;
-  z-index: 1;
+  display: flex; align-items: center; justify-content: flex-end;
+  font-weight: 800; letter-spacing: 3px; font-size: 20.5pt;
+  padding-bottom: 10px; z-index: 1;
 }
 
 /* En-tête : rappel discret + nom du territoire en bleu nuit + logo */
@@ -58,14 +63,24 @@ html, body { font-family: Arial, "Helvetica Neue", sans-serif; color: #111; }
   font-size: 8pt; color: #3a3a3a; line-height: 1.3;
   padding: 2px 8px; display: flex; align-items: center; z-index: 2;
 }
+.commentaire.c-haut { align-items: flex-start; }  /* texte calé en haut (rapproche 2 blocs) */
+/* Bandeau discret de repli IA (aperçu web uniquement) : signale que le texte est la synthèse
+   déterministe car l'IA souveraine était indisponible lors de la génération. */
+.ia-repli {
+  font-size: 6.5pt; color: #8a5a00; background: #FFF4D6; border: 1px solid #F0D48A;
+  border-radius: 5px; padding: 2px 7px; display: flex; align-items: center; z-index: 7;
+}
 /* Couche texte relevée des dessins (titres de rubrique, sources, légendes, valeurs) */
 .tb { display: flex; flex-direction: column; justify-content: center; line-height: 1.12;
       overflow: hidden; z-index: 5; }
-.tb .tb-src { font-size: 0.78em; font-style: italic; color: #8a8a8a; font-weight: normal; }
+/* Sous-titre « SOURCE : ... » : cyan et un peu plus gros (comme le gabarit cible), pas d'italique grisé. */
+.tb .tb-src { font-size: 0.9em; font-style: normal; color: #1EBADF; font-weight: 400; }
 .tb-titre { justify-content: flex-start; padding-top: 1px; }
 /* flex-direction:row explicite (sinon héritée en column via .tb) pour que le chiffre soit
-   calé À GAUCHE de sa cellule, même sur une pastille d'une seule colonne (ex. « 3 » BILAN ZAN). */
-.tb-badge { display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+   calé À GAUCHE de sa cellule, même sur une pastille d'une seule colonne (ex. « 3 » BILAN ZAN).
+   align-items:flex-start -> chiffre calé EN HAUT, aligné sur la 1re ligne du titre voisin
+   (le titre + le SOURCE se posent ainsi à DROITE du chiffre, comme le gabarit cible). */
+.tb-badge { display: flex; flex-direction: row; align-items: flex-start; justify-content: flex-start;
   z-index: 6; padding-left: 2px; }
 .tb-badge .num { color: #0D2D52; font-weight: 800; font-size: 23pt; line-height: 1; }
 
@@ -90,12 +105,23 @@ html, body { font-family: Arial, "Helvetica Neue", sans-serif; color: #111; }
 .carte .manquante { font-size: 7pt; font-style: italic; color: #b9bcc2; }
 
 /* Infographie Eco1 (schéma PRODUIRE/CAPTER/FIXER) : image sans chiffres + valeurs posées */
-.infog { display: flex; align-items: center; justify-content: center; z-index: 1; }
-.infog-wrap { height: 100%; aspect-ratio: 1024 / 768; margin: auto; position: relative; }
-.infog-wrap img { width: 100%; height: 100%; object-fit: contain; }
+.infog { display: block; position: relative; z-index: 1; }
+/* largeur = toute la zone de grille ; hauteur dérivée de l'image (aspect du recadrage 909x628)
+   -> le wrap coïncide exactement avec l'image, donc les valeurs (% du wrap) sont calées dessus. */
+.infog-wrap { width: 100%; margin: 0 auto; position: relative; }
+.infog-wrap img { width: 100%; height: auto; display: block; }
 .infog .val { position: absolute; transform: translate(-50%, -50%); text-align: center;
   font-weight: 800; color: #15396B; line-height: 1.04; white-space: nowrap; }
-.infog .val .u { display: block; font-weight: 600; font-size: 0.6em; color: #30507e; }
+/* sous-libellés : suivent la couleur du bloc (navy, ou blanc pour les blocs posés sur
+   PRODUIRE/FIXER) avec un léger adoucissement. */
+.infog .val .u { display: block; font-weight: 600; font-size: 0.6em; color: currentColor; opacity: 0.85; }
+/* libellé « emplois (2021) » sur la MÊME ligne que le nombre (blocs PRODUIRE/FIXER). */
+.infog .val .uu { font-weight: 600; font-size: 0.72em; }
+/* bloc de texte aligné à gauche qui se renvoie à la ligne (ex. « =19018 € de richesses
+   présentes ramenées au nombre d'habitants »), calé à gauche comme la cible. */
+.infog .val.txt { transform: translate(0, -50%); text-align: left; white-space: normal;
+  font-weight: 500; line-height: 1.3; width: 18.5%; }
+.infog .val .ev { display: block; font-weight: 400; font-style: italic; font-size: 0.72em; color: currentColor; opacity: 0.9; }
 .graphe { display: flex; align-items: center; justify-content: center; z-index: 1; }
 .bloc-tableau { z-index: 2; }
 .pied { font-size: 6.5pt; color: #777; text-align: right; align-self: center; grid-column: 1 / 15; }

@@ -45,6 +45,22 @@ def communes(fichier: str, feuille: str, niveau: str, code: str) -> pd.DataFrame
     return df[masque]
 
 
+def code_dat(niveau: str, code: str) -> str | None:
+    """Code DAT (maille TEA) du territoire courant, pour les cartes servies à cette maille
+    (ex. couche 'commerce' de Eco3, variante Pilotage!F9 du classeur). Pour un EPCI : le DAT
+    auquel il appartient ; pour le niveau TEA : le code lui-même."""
+    if niveau == "TEA":
+        return _norm(code)
+    df = charger("part_empl_prod")
+    colonne = config.NIVEAU_VERS_COLONNE[niveau]
+    if colonne not in df.columns:
+        colonne = df.columns[config.NIVEAUX.index(niveau)]
+    sel = df[df[colonne].map(_norm) == _norm(code)]
+    if len(sel):
+        return _norm(sel.iloc[0]["Code_DAT"])
+    return None
+
+
 def somme(fichier: str, feuille: str, niveau: str, code: str, colonnes) -> list[float]:
     """Somme d'une liste de colonnes (par nom ou index entier) sur le territoire."""
     sub = communes(fichier, feuille, niveau, code)

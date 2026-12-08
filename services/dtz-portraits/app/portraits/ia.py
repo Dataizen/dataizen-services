@@ -161,11 +161,14 @@ def prechauffer():
 def commentaire_demographique(pop, pyramide, lang=None, wait_s=None):
     """Synthèse démographique éditoriale (3 à 4 phrases).
 
-    Retourne le texte de l'IA souveraine si la stack est configurée et répond dans le
-    budget d'attente du réveil GPU ; sinon la synthèse déterministe (gabarit K28)."""
+    Retourne un couple (texte, source) où source vaut :
+      - 'ia'          : texte produit par l'IA souveraine ;
+      - 'repli'       : IA configurée mais indisponible (GPU endormi, erreur) -> synthèse
+                        déterministe (gabarit K28). À SIGNALER à l'utilisateur ;
+      - 'desactivee'  : IA non configurée -> synthèse déterministe (comportement nominal)."""
     repli = pop.get("commentaire_proj", "")
     if not config.IA_ACTIVE:
-        return repli
+        return repli, "desactivee"
     lang = (lang or config.IA_LANG or "fr").lower()
     sys = _SYS.get(lang, _SYS["fr"])
     budget = config.IA_WAIT_S if wait_s is None else wait_s
@@ -173,10 +176,10 @@ def commentaire_demographique(pop, pyramide, lang=None, wait_s=None):
         return _chat([
             {"role": "system", "content": sys},
             {"role": "user", "content": "Données :\n" + _donnees_texte(pop, pyramide)},
-        ], budget)
+        ], budget), "ia"
     except _GpuWarming:
         log.warning("IA souveraine endormie au-delà de %ss : repli déterministe", budget)
-        return repli
+        return repli, "repli"
     except Exception as e:  # noqa: BLE001 - jamais bloquer la fiche
         log.warning("IA souveraine indisponible (%s) : repli déterministe", e)
-        return repli
+        return repli, "repli"

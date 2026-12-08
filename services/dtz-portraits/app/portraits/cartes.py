@@ -30,6 +30,10 @@ def web_url(couche: str, code: str, ext: str = "png"):
 # Couches servies depuis data/images (3_sources_images) plutôt que data/cartes.
 COUCHES_IMAGES = {"etudelbc"}
 
+# Couches servies à la maille DAT (TEA) : l'image est nommée par code DAT, pas EPCI
+# (variante Pilotage!F9 du classeur). Ex. le bloc 5 de Eco3 (commerce GMS 1981/2021).
+COUCHES_DAT = {"commerce"}
+
 
 def chemin(couche: str, code: str, ext: str = "png"):
     base = config.IMAGES if couche in COUCHES_IMAGES else config.CARTES

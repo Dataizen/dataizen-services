@@ -119,6 +119,15 @@ def economie_infographie(niveau: str, code: str) -> dict:
     richesse portée par le tourisme (pcf), et flux d'actifs sortants / entrants
     (navetteurs.xlsx). Validé Grand Dole : 4361 / 18849 / 534 M€ / 5727 / 7664."""
     prod, pres, capte, tour = sources.somme("pcf", "pcf", niveau, code, [6, 15, 41, 48])
+    # Évolution 2008-2021 des emplois (pcf : col. 10 = taux G3G4, col. 19 = taux G1G2),
+    # agrégée en moyenne pondérée par le volume d'emplois 2021 (= taux exact pour un EPCI,
+    # une seule ligne). Validé Grand Dole : -16% (productifs) / 6% (présentiels).
+    pcf = sources.communes("pcf", "pcf", niveau, code)
+    def taux_pondere(col_taux, col_emploi):
+        t = pd.to_numeric(pcf.iloc[:, col_taux], errors="coerce")
+        w = pd.to_numeric(pcf.iloc[:, col_emploi], errors="coerce")
+        m = t.notna() & w.notna() & (w != 0)
+        return float((t[m] * w[m]).sum() / w[m].sum()) if m.any() else None
     sub = sources.communes("navetteurs", "navetteurs", niveau, code)
     cfs, cfe = _NAVET_COLS.get(niveau, (4, 6))
     def moy(col):
@@ -126,6 +135,7 @@ def economie_infographie(niveau: str, code: str) -> dict:
         return float(s.mean()) if len(s) else None
     return {"emplois_productifs": prod, "emplois_presentiels": pres,
             "capte": capte, "tourisme": tour,
+            "evol_productifs": taux_pondere(10, 6), "evol_presentiels": taux_pondere(19, 15),
             "actifs_sortants": moy(cfs), "actifs_entrants": moy(cfe)}
 
 
@@ -150,7 +160,53 @@ def armature(niveau: str, code: str) -> dict:
     cats = [{"code": cat, "libelle": lib, "n2020": c20[cat], "n1980": c80[cat],
              "delta": c20[cat] - c80[cat]} for cat, lib in ARMATURE_CATS]
     hors = int((pd.to_numeric(sub["pole_anct_2020"], errors="coerce") == 0).sum())
-    return {"categories": cats, "hors_armature": hors, "total_communes": int(len(sub))}
+    v80 = pd.to_numeric(sub["pole_anct_1980"], errors="coerce").fillna(0)
+    v20 = pd.to_numeric(sub["pole_anct_2020"], errors="coerce").fillna(0)
+    return {"categories": cats, "hors_armature": hors, "total_communes": int(len(sub)),
+            "total_1980": int((v80 >= 1).sum()), "total_2020": int((v20 >= 1).sum()),
+            # communes devenues des centralités (0 -> catégorie) et centres ayant perdu une
+            # catégorie de centralité (baisse en restant dans l'armature).
+            "devenues": int(((v80 == 0) & (v20 >= 1)).sum()),
+            "perdues_categorie": int(((v80 >= 1) & (v20 >= 1) & (v20 < v80)).sum())}
+
+
+def part_armature(niveau: str, code: str) -> dict:
+    """Part des communes constituant un pôle de l'armature, par EPCI : distribution régionale
+    (rang, 113 EPCI) + part du territoire courant + moyenne régionale (Arm1 bloc 1)."""
+    df = sources.charger("armature")
+    pole = pd.to_numeric(df["pole (0/1)"], errors="coerce")
+    ep = df["Code_EPCI"].map(sources._norm)
+    parts = pole.groupby(ep).mean()
+    paires = sorted((float(v), c) for c, v in parts.items() if pd.notna(v))
+    valeurs = [v for v, _ in paires]
+    moyenne = sum(valeurs) / len(valeurs) if valeurs else 0.0
+    cible = None
+    if niveau == "EPCI":
+        cn = sources._norm(code)
+        for i, (_, c) in enumerate(paires):
+            if c == cn:
+                cible = i
+                break
+    return {"valeurs": valeurs, "cible": cible,
+            "cible_valeur": valeurs[cible] if cible is not None else None, "moyenne": moyenne}
+
+
+def armature_poids(niveau: str, code: str) -> dict:
+    """Poids démographique et économique des communes de l'armature (Arm1 bloc 3) :
+    part des habitants et des emplois du territoire concentrés dans les pôles de l'armature
+    en 2009 et 2021, et l'évolution (en points) entre les deux dates (armature.xlsx)."""
+    import pandas as pd
+    sub = sources.communes("armature", "armature", niveau, code)
+
+    def part(num, den):
+        d = pd.to_numeric(sub[den], errors="coerce").sum()
+        n = pd.to_numeric(sub[num], errors="coerce").sum()
+        return float(n / d) if d else 0.0
+
+    ph09, ph21 = part("Pop_arm_09", "Pop2009"), part("Pop_arm_21", "Pop2021")
+    pe09, pe21 = part("Emp_arm_09", "Emp2009"), part("Emp_arm_21", "Emp2021")
+    return {"part_hab": ph21, "part_emp": pe21,
+            "evol_hab": ph21 - ph09, "evol_emp": pe21 - pe09}
 
 
 def occupation_logement(niveau: str, code: str) -> dict:
@@ -166,7 +222,20 @@ def occupation_logement(niveau: str, code: str) -> dict:
     matrice = [[int(pd.to_numeric(sub[f"{t}-{p}P"], errors="coerce").sum())
                 for p in personnes] for t in tailles]
     total = sum(sum(r) for r in matrice)
-    return {"tailles": tailles, "personnes": personnes, "matrice": matrice, "total": total}
+    # Parc de logements (lgtcom.xlsx) : total, résidences principales/secondaires, vacants,
+    # maisons/appartements, sommés sur les communes du territoire (source du texte d'intro).
+    parc = sources.communes("lgtcom", "lgtcom", niveau, code)
+
+    def _s(col):
+        return int(pd.to_numeric(parc[col], errors="coerce").sum())
+
+    parc_lgt = {"total": _s("lgt_2022"), "rp": _s("RP_2022"), "rs": _s("RS_2022"),
+                "vac": _s("VAC_2022"), "maisons": _s("MAI"), "appartements": _s("APPT")}
+    # Faible taux d'occupation (= sous-occupation) : grands logements peu peuplés, part du parc
+    # occupé. Formule du classeur (Extractions C169) = (T4·1P + T5·1P + T5·2P) / total matrice.
+    faible = ((matrice[3][0] + matrice[4][0] + matrice[4][1]) / total) if total else 0.0
+    return {"tailles": tailles, "personnes": personnes, "matrice": matrice, "total": total,
+            "parc": parc_lgt, "faible_occupation": faible}
 
 
 def foncier_surfaces(niveau: str, code: str) -> dict:
@@ -244,6 +313,92 @@ def desequilibre_actifs(niveau: str, code: str) -> dict:
     """Part des emplois productifs (part_empl_prod), classement régional des EPCI
     avec l'EPCI courant en surbrillance (Eco2 bloc 2)."""
     return _classement_epci("part_empl_prod", "Part emplois productifs", niveau, code)
+
+
+def richesse_retenue(niveau: str, code: str) -> dict:
+    """Richesse retenue par la consommation en GMS alimentaires, pour 100 € de richesse
+    présente (rich_ret). Valeur du territoire + moyenne régionale (Eco3 bloc 4, texte
+    éditorial value-dépendant du classeur : « ... est en moyenne de X € ... supérieure/
+    inférieure à la moyenne régionale (Y €). »)."""
+    df = sources.charger("rich_ret")
+    col = "Richesses retenues pour 100e de richesse présente"
+    s = pd.to_numeric(df[col], errors="coerce")
+    moyenne = float(s.mean())
+    valeur = None
+    if niveau == "EPCI":
+        codes = df["Code_EPCI"].map(sources._norm)
+        m = s[codes == sources._norm(code)]
+        if len(m):
+            valeur = float(m.iloc[0])
+    return {"valeur": valeur, "moyenne": moyenne}
+
+
+def ges_emissions(niveau: str, code: str) -> dict:
+    """Émissions de GES par habitant (ges.xlsx, source ATMO-INSEE/OPTEER). Valeur du
+    territoire + moyenne régionale (Env1 bloc GES, texte éditorial value-dépendant :
+    « ... sont estimées à X tCO2e, ce qui le situe au-dessus/au-dessous de la moyenne
+    régionale. »). Même convention de moyenne que richesse_retenue (moyenne simple des EPCI)."""
+    df = sources.charger("ges")
+    col = "Emissions de GES par habitant"
+    s = pd.to_numeric(df[col], errors="coerce")
+    moyenne = float(s.mean())
+    valeur = None
+    if niveau == "EPCI":
+        codes = df["Code_EPCI"].map(sources._norm)
+        m = s[codes == sources._norm(code)]
+        if len(m):
+            valeur = float(m.iloc[0])
+    return {"valeur": valeur, "moyenne": moyenne}
+
+
+def mobilite_deplacements(niveau: str, code: str) -> dict:
+    """Mobilité domicile-travail (deplacements.xlsx, flux sortants OPSAM/ATMO BFC). Reproduit la
+    formule Mob1 H206 du classeur :
+      déplacements/adulte = Σ(Flux sortants) / Σ(nb adultes)   (cellule E207 = B205/E205)
+      distance moyenne    = Σ(Distance totale) / Σ(Flux sortants)   (cellule B207 = B203/B205)
+    comparées à la moyenne régionale (mêmes agrégats sur TOUTE la région, cellule B209)."""
+    from . import config
+    df = sources.charger("deplacements")
+
+    def agg(sub):
+        f = pd.to_numeric(sub["Flux sortants"], errors="coerce").sum()
+        d = pd.to_numeric(sub["Distance totale des sortants"], errors="coerce").sum()
+        a = pd.to_numeric(sub["nb adultes"], errors="coerce").sum()
+        return f, d, a
+
+    f, d, a = agg(df)                                   # agrégats région
+    distance_region = (d / f) if f else None
+    depl_adulte = distance = None
+    col = config.NIVEAU_VERS_COLONNE.get(niveau)
+    if col and col in df.columns:
+        sub = df[df[col].map(sources._norm) == sources._norm(code)]
+        if len(sub):
+            ff, dd, aa = agg(sub)
+            depl_adulte = (ff / aa) if aa else None
+            distance = (dd / ff) if ff else None
+    return {"depl_adulte": depl_adulte, "distance": distance, "distance_region": distance_region}
+
+
+def mobilite_part_essence(niveau: str, code: str) -> dict:
+    """Part du revenu des actifs consacrée au carburant (ess_part_revenu.xlsx, INSEE-ATMO BFC).
+    Reproduit la formule Mob1 I216 : part = Σ(couts essence) / Σ(Revenus) (D216 = D215/D214),
+    comparée à la moyenne régionale (mêmes agrégats sur toute la région, E216)."""
+    from . import config
+    df = sources.charger("ess_part_revenu")
+
+    def part(sub):
+        c = pd.to_numeric(sub["couts essence"], errors="coerce").sum()
+        r = pd.to_numeric(sub["Revenus"], errors="coerce").sum()
+        return (c / r) if r else None
+
+    part_region = part(df)
+    valeur = None
+    col = config.NIVEAU_VERS_COLONNE.get(niveau)
+    if col and col in df.columns:
+        sub = df[df[col].map(sources._norm) == sources._norm(code)]
+        if len(sub):
+            valeur = part(sub)
+    return {"part": valeur, "part_region": part_region}
 
 
 # --- Fon1 bloc 3 : bilan ZAN (Graphique 31) ---------------------------------------

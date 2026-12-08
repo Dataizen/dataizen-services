@@ -1,0 +1,117 @@
+/* Gabarit du portrait de territoire : A4 paysage, grille 14 colonnes x 36 lignes,
+   calquée sur la zone utile A1:N36 des pages du classeur. */
+
+@page { size: A4 landscape; margin: 12.7mm; }  /* marges 0,5 pouce comme la macro d'export */
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html, body { font-family: Arial, "Helvetica Neue", sans-serif; color: #111; }
+
+.page {
+  width: 271.4mm;
+  height: 183.6mm;
+  page-break-after: always;
+  position: relative;
+  background: #E9EAEC;            /* fond de page gris clair (comme le classeur) */
+  display: grid;
+  /* largeurs de colonnes A..N (unités caractères Excel, en fr) */
+  grid-template-columns: 4.6fr 8.4fr 3.7fr 4.9fr 8.4fr 8.4fr 8.4fr 8.4fr 13.1fr 18.7fr 13.9fr 12.9fr 8.4fr 3.7fr;
+  /* hauteurs de lignes 1..36 (points, en fr) */
+  grid-template-rows:
+    15fr 20fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr
+    15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 15fr 29fr 11fr 16fr;
+}
+.page:last-child { page-break-after: auto; }
+
+/* Cartes blanches de fond (une par bloc, relevées des rectangles du classeur) */
+.carte-fond {
+  background: #fff; border-radius: 9px; box-shadow: 0 1px 5px rgba(0,0,0,.09);
+  z-index: 0;
+}
+
+/* Bande thématique verticale (ex. POPULATION) */
+.bande {
+  background: #0D2D52; color: rgba(255,255,255,.92);
+  writing-mode: vertical-rl; transform: rotate(180deg);
+  display: flex; align-items: center; justify-content: center;
+  font-weight: 800; letter-spacing: 3px; font-size: 17pt;
+  z-index: 1;
+}
+
+/* En-tête : rappel discret + nom du territoire en bleu nuit + logo */
+.entete-pet { font-size: 7pt; font-weight: 700; letter-spacing: 1.5px; color: #1EBADF; align-self: end; z-index: 2; }
+.entete-nom {
+  color: #0D2D52; font-weight: 700; font-size: 20pt;
+  display: flex; align-items: center; z-index: 2;
+}
+.logo { display: flex; align-items: center; justify-content: flex-end; z-index: 2; }
+.logo img { max-height: 100%; max-width: 100%; object-fit: contain; }
+
+.numero {
+  color: #0D2D52; font-weight: 800; font-size: 15pt;
+  display: flex; align-items: center; justify-content: center;
+}
+.titre-q { font-weight: 700; font-size: 11pt; color: #0D2D52; display: flex; align-items: center; z-index: 2; }
+.source { font-size: 7.5pt; font-style: italic; color: #666; z-index: 2; }
+.intro { font-size: 7.5pt; color: #444; display: flex; align-items: center; z-index: 2; }
+.commentaire {
+  font-size: 8pt; color: #3a3a3a; line-height: 1.3;
+  padding: 2px 8px; display: flex; align-items: center; z-index: 2;
+}
+/* Couche texte relevée des dessins (titres de rubrique, sources, légendes, valeurs) */
+.tb { display: flex; flex-direction: column; justify-content: center; line-height: 1.12;
+      overflow: hidden; z-index: 5; }
+.tb .tb-src { font-size: 0.78em; font-style: italic; color: #8a8a8a; font-weight: normal; }
+.tb-titre { justify-content: flex-start; padding-top: 1px; }
+/* flex-direction:row explicite (sinon héritée en column via .tb) pour que le chiffre soit
+   calé À GAUCHE de sa cellule, même sur une pastille d'une seule colonne (ex. « 3 » BILAN ZAN). */
+.tb-badge { display: flex; flex-direction: row; align-items: center; justify-content: flex-start;
+  z-index: 6; padding-left: 2px; }
+.tb-badge .num { color: #0D2D52; font-weight: 800; font-size: 23pt; line-height: 1; }
+
+/* Légendes de cartes reconstruites (couleurs des styles QGIS) */
+.legende { z-index: 4; display: flex; flex-direction: column; justify-content: center;
+  font-size: 5.6pt; color: #333; line-height: 1.25; padding: 2px 3px; }
+.legende .lg-tit { font-weight: 700; font-size: 5.8pt; color: #333; margin-bottom: 2px; }
+.legende .lg-tit small { display: block; font-weight: 400; font-style: italic; color: #777; }
+.legende .lg-row { display: flex; align-items: flex-start; margin-bottom: 1px; }
+.legende .lg-sw { width: 8px; height: 8px; flex: none; margin: 1px 4px 0 0; border: 0.3px solid rgba(0,0,0,.18); }
+/* Légende des pics de population (Pop2) : titre, puis 3 groupes carré+période / description,
+   calés en haut et espacés régulièrement, comme la légende QGIS du classeur. */
+.legende-pics { justify-content: flex-start; padding-top: 4px; }
+.legende-pics .lg-tit { font-size: 7.5pt; line-height: 1.2; margin-bottom: 6px; }
+.legende-pics .lg-grp { margin-bottom: 9px; }
+.legende-pics .lg-row { align-items: center; margin-bottom: 1px; }
+.legende-pics .lg-row b { font-size: 6.6pt; color: #222; }
+.legende-pics .lg-desc { font-size: 6.4pt; color: #444; line-height: 1.2; }
+
+.carte { overflow: hidden; display: flex; align-items: center; justify-content: center; z-index: 1; }
+.carte img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.carte .manquante { font-size: 7pt; font-style: italic; color: #b9bcc2; }
+
+/* Infographie Eco1 (schéma PRODUIRE/CAPTER/FIXER) : image sans chiffres + valeurs posées */
+.infog { display: flex; align-items: center; justify-content: center; z-index: 1; }
+.infog-wrap { height: 100%; aspect-ratio: 1024 / 768; margin: auto; position: relative; }
+.infog-wrap img { width: 100%; height: 100%; object-fit: contain; }
+.infog .val { position: absolute; transform: translate(-50%, -50%); text-align: center;
+  font-weight: 800; color: #15396B; line-height: 1.04; white-space: nowrap; }
+.infog .val .u { display: block; font-weight: 600; font-size: 0.6em; color: #30507e; }
+.graphe { display: flex; align-items: center; justify-content: center; z-index: 1; }
+.bloc-tableau { z-index: 2; }
+.pied { font-size: 6.5pt; color: #777; text-align: right; align-self: center; grid-column: 1 / 15; }
+
+/* Tableaux (ex. revenus Eco1) */
+.bloc-tableau { display: flex; align-items: flex-start; }
+.tableau { width: 100%; border-collapse: collapse; font-size: 8.5pt; }
+.tableau td { padding: 3px 6px; border-bottom: 1px solid #e3e3e3; }
+.tableau td.n { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; color: #0D2D52; }
+.tableau tr.tot td { border-top: 2px solid #0D2D52; font-weight: 800; background: #F1F2F2; }
+
+/* Garde : page blanche, logos en haut, intitulé centré, mentions en bas gauche */
+.page-garde { display: block; background: #fff; padding: 14mm 18mm; }
+.g-logo-region { position: absolute; top: 14mm; left: 18mm; height: 26mm; width: auto; }
+.g-logo-ici { position: absolute; top: 12mm; right: 18mm; height: 24mm; width: auto; }
+.g-corps { position: absolute; top: 44%; left: 18mm; right: 18mm; transform: translateY(-50%); }
+.g-kicker { color: #1EBADF; font-size: 16pt; font-weight: 700; letter-spacing: 1.5px; }
+.g-terr { color: #0D2D52; font-weight: 700; font-size: 40pt; text-align: center; margin-top: 10mm; letter-spacing: 0.5px; }
+.g-mentions { position: absolute; left: 18mm; bottom: 24mm; font-size: 10pt; font-style: italic; color: #4a4a4a; line-height: 1.6; }

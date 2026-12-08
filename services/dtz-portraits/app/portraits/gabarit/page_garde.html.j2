@@ -1,0 +1,12 @@
+<section class="page page-garde">
+  {% if logo_region %}<img class="g-logo-region" src="{{ logo_region }}" alt="Région Bourgogne-Franche-Comté">{% endif %}
+  {% if logo_ici %}<img class="g-logo-ici" src="{{ logo_ici }}" alt="ICI 2050">{% endif %}
+  <div class="g-corps">
+    <div class="g-kicker">PORTRAIT DE TERRITOIRE</div>
+    <h1 class="g-terr">{{ territoire.nom }}</h1>
+  </div>
+  <div class="g-mentions">
+    <div>Document produit par le Service Prospective de la DPDP</div>
+    <div>Généré le {{ date }}</div>
+  </div>
+</section>

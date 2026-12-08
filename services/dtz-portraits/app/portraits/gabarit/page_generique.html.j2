@@ -1,0 +1,9 @@
+<section class="page">
+  <div class="entete-pet" style="grid-column:2/9; grid-row:1/2;">FICHE TERRITOIRE / DPDP</div>
+  <div class="entete-nom" style="grid-column:2/12; grid-row:2/4;">{{ territoire.nom }}</div>
+  {% if logo %}<div class="logo" style="grid-column:12/14; grid-row:1/4;"><img src="{{ logo }}" alt="Bourgogne-Franche-Comté"></div>{% endif %}
+  <div class="bande" style="grid-column:1/3; grid-row:5/37;">{{ bande }}</div>
+  {% for b in blocs %}
+  <div class="{{ b.classe }}" style="{{ b.style }}">{{ b.html|safe }}</div>
+  {% endfor %}
+</section>

@@ -1,0 +1,14 @@
+# Artefacts générés (PDF de sortie, données montées en volume)
+out/
+data/
+*.pdf
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Secrets d'exécution (seul l'exemple est versionné)
+dtz-portraits.env
+.env

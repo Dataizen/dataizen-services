@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Portrait de territoire — {{ territoire.nom }}</title>
+<style>{{ css|safe }}</style>
+</head>
+<body>
+{% for page in pages %}{{ page|safe }}{% endfor %}
+</body>
+</html>

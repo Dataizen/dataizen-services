@@ -403,8 +403,11 @@ _TB_GEOM_AJUST = {
         {"txt": "EXPOSITION DES POPULATIONS", "from": [3, 18], "to": [7, 23], "padr": "padding-right:7mm;"},
         {"txt": "Comme dans toute la région", "from": [3, 30], "to": [7, 34], "haut": True, "padr": "padding-right:7mm;"},
         # Colonne droite décalée en col 9 (col 8 absorbée dans la gouttière) : on déplace les
-        # pastilles 5 et 7 d'une colonne vers la droite ; leurs titres se recalent sur elles.
-        {"txt": "5", "from": [8, 3], "to": [8, 6]},
+        # pastilles de droite (6 = sécheresse en haut, 7 = croissance en bas) d'une colonne vers la
+        # droite ; leurs titres se recalent sur elles. NB : la numérotation suit la cible (lecture
+        # colonne par colonne : 4 et 5 à gauche, 6 et 7 à droite), donc la pastille de droite en
+        # haut est "6" et non "5".
+        {"txt": "6", "from": [8, 3], "to": [8, 6]},
         {"txt": "7", "from": [8, 24], "to": [8, 26]},
     ],
     "Mob1": [

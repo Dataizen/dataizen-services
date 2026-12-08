@@ -48,6 +48,31 @@ _SYS = {
 }
 
 
+# Reformulation éditoriale des narratifs value-dépendants (mobilités, GES, richesse...).
+# Le classeur d'origine faisait rédiger ces phrases par Gemini à partir des chiffres ; on
+# reprend ce rôle avec l'IA souveraine, MAIS en garde-fou strict : l'IA ne fait que
+# reformuler un constat déjà calculé (formules du classeur), sans jamais inventer ni altérer
+# une valeur. La formule déterministe reste le repli (GPU endormi, IA non configurée, erreur).
+_SYS_REFORMULE = {
+    "fr": ("Tu es un expert en analyse territoriale qui rédige un portrait de territoire. "
+           "On te donne un constat factuel déjà chiffré. Reformule-le de façon fluide, "
+           "professionnelle et éditoriale, en 1 à 2 phrases. IMPÉRATIF : conserve EXACTEMENT "
+           "les mêmes chiffres, pourcentages, unités, noms et le même sens ; n'ajoute aucune "
+           "valeur, n'en retire aucune, n'en invente aucune, ne fais aucun calcul. Réponds "
+           "uniquement par la reformulation, sans guillemets, sans titre ni préambule."),
+    "en": ("You are an expert in territorial analysis writing a territory profile. You are "
+           "given a factual, already-quantified statement. Rephrase it fluently and "
+           "editorially in 1 to 2 sentences. CRITICAL: keep EXACTLY the same figures, "
+           "percentages, units, names and meaning; do not add, remove or invent any value, "
+           "and do no arithmetic. Reply with the rephrasing only, no quotes, title or preamble."),
+    "pt": ("És um especialista em análise territorial que redige um retrato de território. "
+           "Recebes uma constatação factual já quantificada. Reformula-a de forma fluida e "
+           "editorial, em 1 a 2 frases. IMPERATIVO: mantém EXATAMENTE os mesmos números, "
+           "percentagens, unidades, nomes e sentido; não acrescentes, não retires nem "
+           "inventes nenhum valor. Responde apenas com a reformulação, sem título nem preâmbulo."),
+}
+
+
 class _GpuWarming(Exception):
     """Le GPU démarre (cold-start) : réessayer plus tard."""
 
@@ -156,6 +181,34 @@ def prechauffer():
         except Exception:  # noqa: BLE001 - best effort, on ignore
             pass
     threading.Thread(target=_run, daemon=True).start()
+
+
+def reformuler(texte, lang=None, wait_s=None):
+    """Reformulation éditoriale d'un constat factuel par l'IA souveraine, à chiffres constants.
+
+    Retourne (texte, source) :
+      - 'ia'         : reformulation produite par l'IA souveraine ;
+      - 'repli'      : IA configurée mais indisponible (GPU endormi, erreur) -> constat d'origine ;
+      - 'desactivee' : IA non configurée -> constat d'origine (comportement nominal).
+    En repli/desactivee, on renvoie le constat d'origine INCHANGÉ (les chiffres exacts des
+    formules du classeur), jamais une valeur approchée."""
+    texte = (texte or "").strip()
+    if not config.IA_ACTIVE or not texte:
+        return texte, "desactivee"
+    lang = (lang or config.IA_LANG or "fr").lower()
+    sys = _SYS_REFORMULE.get(lang, _SYS_REFORMULE["fr"])
+    budget = config.IA_EDITO_WAIT_S if wait_s is None else wait_s
+    try:
+        out = _chat([
+            {"role": "system", "content": sys},
+            {"role": "user", "content": texte},
+        ], budget)
+        return out.strip().strip('"').strip(), "ia"
+    except _GpuWarming:
+        return texte, "repli"
+    except Exception as e:  # noqa: BLE001 - jamais bloquer la fiche
+        log.warning("reformulation IA indisponible (%s) : constat d'origine", e)
+        return texte, "repli"
 
 
 def commentaire_demographique(pop, pyramide, lang=None, wait_s=None):

@@ -59,6 +59,11 @@ IA_LANG = os.environ.get("PORTAL_LANG", "fr")        # langue de l'instance (fr/
 IA_ACTIVE = bool(OLLAMA_URL)                          # True seulement si l'endpoint chat est configuré
 # Budget d'attente du réveil GPU avant de retomber sur le repli déterministe (secondes).
 IA_WAIT_S = int(os.environ.get("PORTRAITS_IA_WAIT_S", "120"))
+# Budget d'attente pour la reformulation éditoriale des narratifs value-dépendants
+# (mobilités, GES, richesse...). Plus court que IA_WAIT_S : ces blocs sont nombreux et le
+# GPU est déjà réveillé par le commentaire démographique ; en cas de GPU froid, on retombe
+# vite sur la formule déterministe plutôt que d'attendre à chaque bloc (cf. rendu._edito).
+IA_EDITO_WAIT_S = int(os.environ.get("PORTRAITS_IA_EDITO_WAIT_S", "25"))
 
 # Palette reprise à l'identique du classeur (VBA + remplissages de cellules).
 COULEURS = {

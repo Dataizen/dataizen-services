@@ -36,6 +36,15 @@ le GPU dès l'ouverture du picker et au début de chaque génération (`POST /wa
 synthèse déterministe pour ne jamais bloquer la fiche. Sans `OLLAMA_URL`, c'est le repli
 déterministe qui s'applique. Aucune clé en dur.
 
+Les narratifs **value-dépendants** des autres pages (mobilités, GES, richesse, armature,
+foncier, population) sont, eux aussi, mis en forme par l'IA souveraine : `ia.reformuler()`
+prend le constat déjà calculé par les formules du classeur et le reformule de façon
+éditoriale **à chiffres constants** (prompt strict : aucune valeur inventée ni modifiée).
+La **formule déterministe reste le repli** (`PORTRAITS_IA_EDITO_WAIT_S`, plus court que le
+budget démographique). Garde anti cold-start : si le commentaire démographique a dû
+retomber en repli (GPU endormi), les reformulations des blocs suivants partent directement
+sur leur formule, sans réattendre le GPU à chaque bloc.
+
 ## API
 
 | Méthode | Route | Rôle |

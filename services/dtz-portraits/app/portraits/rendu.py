@@ -461,6 +461,19 @@ _COUL_DEMO = [("Pop. Totale", "total", "#15396B"),
               ("65 ans et plus", "p65", "#1EBADF")]
 
 
+def _edito(ctx, texte):
+    """Reformulation éditoriale IA d'un constat factuel value-dépendant (chiffres conservés),
+    avec repli sur la formule déterministe. Garde anti cold-start : dès qu'une génération
+    constate le GPU endormi (repli), les blocs suivants retombent DIRECTEMENT sur la formule
+    pour ne pas accumuler les attentes (sinon ~8 narratifs x budget d'attente)."""
+    if not texte or ctx.get("_ia_froid"):
+        return texte
+    out, src = ia.reformuler(texte)
+    if src == "repli":
+        ctx["_ia_froid"] = True
+    return out
+
+
 def _c_pop1(ctx):
     pop = ctx["pop"]
     import html as _h
@@ -517,7 +530,7 @@ def _c_pop2(ctx):
            f"entre 1990 et 2022. Les projections prévoient que la part des personnes âgées de "
            f"plus de 65 ans {'augmentera' if part65_hausse else 'diminuera'} d'ici 2050.")
     blocs.append({"classe": "commentaire", "style": "grid-column:9/13; grid-row:5/8;",
-                  "html": _h.escape(txt)})
+                  "html": _h.escape(_edito(ctx, txt))})
     # Légende de la carte des pics de population : bloc unique (carré + période + description)
     # reproduisant la légende QGIS du classeur. Les 4 textes correspondants de la couche
     # textboxes sont supprimés (_TB_SUPPRIMES) pour éviter le doublon et le mauvais appariement.
@@ -642,23 +655,25 @@ def _c_fon1(ctx):
     if men["cible_valeur"] is not None:
         moy = sum(men["valeurs"]) / len(men["valeurs"])
         sup = men["cible_valeur"] >= moy
+        men_txt = (
+            f"Entre 2009 et 2021, le territoire a accueilli {men['cible_valeur']:.0f} "
+            f"ménages par hectare d'ENAF consommé pour le logement. Ce chiffre est "
+            f"{'supérieur' if sup else 'inférieur'} à la moyenne régionale "
+            f"({moy:.0f} ménages accueillis par hectare) et traduit une consommation "
+            f"d'ENAF plutôt {'efficace' if sup else 'peu efficace'}.")
         blocs.append({"classe": "commentaire", "style": "grid-column:8/10; grid-row:25/35; padding-right:12px;",
-                      "html": _h.escape(
-                          f"Entre 2009 et 2021, le territoire a accueilli {men['cible_valeur']:.0f} "
-                          f"ménages par hectare d'ENAF consommé pour le logement. Ce chiffre est "
-                          f"{'supérieur' if sup else 'inférieur'} à la moyenne régionale "
-                          f"({moy:.0f} ménages accueillis par hectare) et traduit une consommation "
-                          f"d'ENAF plutôt {'efficace' if sup else 'peu efficace'}.")})
+                      "html": _h.escape(_edito(ctx, men_txt))})
     obs = [v for y, v in zip(zan["annees"], zan["conso"]) if y <= 2020]
     rec = [v for y, v in zip(zan["annees"], zan["conso"]) if y >= zan["annee_scission"]]
     if obs and rec:
         r0 = sum(obs) / len(obs)
         r1 = sum(rec) / len(rec)
         tend = "une stagnation" if abs(r1 - r0) < 0.15 * r0 else ("une hausse" if r1 > r0 else "une baisse")
+        zan_txt = (
+            f"La consommation d'ENAF entre 2021 et 2023 semble indiquer {tend} de la "
+            f"consommation de foncier par rapport à la décennie précédente.")
         blocs.append({"classe": "commentaire", "style": "grid-column:10/14; grid-row:33/36; padding-left:12px; padding-right:4px;",
-                      "html": _h.escape(
-                          f"La consommation d'ENAF entre 2021 et 2023 semble indiquer {tend} de la "
-                          f"consommation de foncier par rapport à la décennie précédente.")})
+                      "html": _h.escape(_edito(ctx, zan_txt))})
     return blocs
 
 
@@ -692,10 +707,11 @@ def _c_arm1(ctx):
         {"classe": "graphe", "style": "grid-column:10/14; grid-row:11/19; padding-left:10px;",
          "html": charts.tableau_centralites(arm["categories"])},
     ]
+    part_txt = (
+        f"{part:.0f}% des communes du territoire constituent un pôle de l'armature, "
+        f"ce qui le situe {sens} de la moyenne régionale ({moy:.0f}%).")
     blocs.append({"classe": "commentaire", "style": "grid-column:4/10; grid-row:16/19; padding-right:10px;",
-                  "html": _h.escape(
-                      f"{part:.0f}% des communes du territoire constituent un pôle de l'armature, "
-                      f"ce qui le situe {sens} de la moyenne régionale ({moy:.0f}%).")})
+                  "html": _h.escape(_edito(ctx, part_txt))})
     txt2 = (f"Sur le périmètre du territoire, on compte {t20} centres en 2020 alors qu'on en "
             f"comptait {t80} en 1980.")
     if perd:
@@ -703,7 +719,7 @@ def _c_arm1(ctx):
     if dev:
         txt2 += f" {dev} commune{'s' if dev > 1 else ''} {'sont' if dev > 1 else 'est'} devenue{'s' if dev > 1 else ''} des centralités."
     blocs.append({"classe": "commentaire", "style": "grid-column:10/14; grid-row:8/11; font-size:8pt; padding-left:12px; padding-right:12px;",
-                  "html": _h.escape(txt2)})
+                  "html": _h.escape(_edito(ctx, txt2))})
     # Bloc 3 : poids démographique/économique de l'armature (données armature.xlsx) + phrase
     # narrative conditionnelle (diffusion/concentration). La 2e phrase est éditoriale (variait
     # avec Gemini dans le classeur) : suivi dans TITRES_EDITORIAUX_IA.md pour le passage IA.
@@ -730,7 +746,7 @@ def _c_arm1(ctx):
               "du territoire et les enjeux de mobilité.")
     # texte centré (verticalement par .commentaire, horizontalement) entre les 2 cartes (cols 9-10)
     blocs.append({"classe": "commentaire", "style": "grid-column:9/11; grid-row:23/35; text-align:center;",
-                  "html": _h.escape(p1) + "<br><br>" + _h.escape(p2)})
+                  "html": _h.escape(_edito(ctx, p1)) + "<br><br>" + _h.escape(p2)})
     return blocs
 
 
@@ -812,7 +828,7 @@ def _c_env1(ctx):
         blocs.append({"classe": "commentaire c-haut",
                       # grid-row 19 (pas 18) : 1 ligne de respiration entre la carte et le texte.
                       "style": "grid-column:10/14; grid-row:19/23; padding-left:11px;",
-                      "html": _h.escape(txt)})
+                      "html": _h.escape(_edito(ctx, txt))})
     return blocs
 
 
@@ -838,7 +854,7 @@ def _c_mob1(ctx):
                f"les habitants en région ({_fr(reg, 1)} km).")
         blocs.append({"classe": "tb", "style": "grid-column:11/14; grid-row:17/24; "
                       "justify-content:flex-start; font-size:8pt; color:#111; text-align:left; "
-                      "padding-left:11px; padding-right:11px;", "html": _rendu_texte(txt)})
+                      "padding-left:11px; padding-right:11px;", "html": _rendu_texte(_edito(ctx, txt))})
     # Bloc 3 (PART DES COUTS DE CARBURANT) : sous le titre, à gauche de la carte partcarb.
     e = ctx["mob_essence"]
     if e.get("part") is not None and e.get("part_region"):
@@ -849,7 +865,7 @@ def _c_mob1(ctx):
                f"(environ {_fr(reg * 100, 1)}%).")
         blocs.append({"classe": "tb", "style": "grid-column:4/10; grid-row:30/35; "
                       "justify-content:flex-start; font-size:8pt; color:#111; text-align:left; "
-                      "padding-left:11px;", "html": _rendu_texte(txt)})
+                      "padding-left:11px;", "html": _rendu_texte(_edito(ctx, txt))})
     return blocs
 
 
@@ -885,7 +901,7 @@ def _c_eco3(ctx):
     return [{"classe": "tb",
              "style": "grid-column:10/14; grid-row:10/16; font-size:8.5pt; color:#111; "
                       "text-align:left; padding-left:11px;",
-             "html": _rendu_texte(txt)}]
+             "html": _rendu_texte(_edito(ctx, txt))}]
 
 
 _contenu = {"Pop1": _c_pop1, "Pop2": _c_pop2, "Eco1": _c_eco1, "Eco2": _c_eco2,
@@ -922,6 +938,11 @@ def construire(niveau: str, code: str, mode: str = "web") -> str:
     }
     ctx["commentaire_ia"], ctx["commentaire_ia_source"] = ia.commentaire_demographique(
         ctx["pop"], ctx["pyramide"])
+    # Le commentaire démographique sert aussi de SONDE de réveil GPU : s'il est en repli
+    # (GPU endormi au-delà du budget), on marque la génération « IA froide » pour que les
+    # reformulations éditoriales des autres blocs retombent d'emblée sur leurs formules
+    # (pas d'attente répétée). S'il a réussi ('ia'), le GPU est chaud -> reformulations rapides.
+    ctx["_ia_froid"] = ctx["commentaire_ia_source"] == "repli"
     pages = [_env.get_template("page_garde.html.j2").render(
         territoire=territoire, date=ctx["date"],
         logo_region=LOGO_REGION_URI, logo_ici=LOGO_URI)]

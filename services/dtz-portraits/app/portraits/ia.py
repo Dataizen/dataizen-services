@@ -30,21 +30,24 @@ _SYS = {
            "À partir des données fournies (pyramide des âges en 2022 et évolution sur "
            "trois classes d'âge : moins de 25 ans, 25-64 ans et 65 ans et plus, entre "
            "1999, 2022 et la projection 2050), rédige une synthèse analytique et "
-           "objective strictement comprise entre 3 et 4 phrases pour le portrait de "
-           "territoire. Mets en évidence les dynamiques clés : vieillissement, part des "
-           "actifs, jeunesse. Réponds uniquement par la synthèse, sans titre ni préambule."),
+           "objective, CONCISE, en 2 à 3 phrases courtes (350 caractères maximum, la "
+           "place est limitée), pour le portrait de territoire. Mets en évidence les "
+           "dynamiques clés : vieillissement, part des actifs, jeunesse. Réponds "
+           "uniquement par la synthèse, sans titre ni préambule."),
     "en": ("Act as an expert in territorial and demographic analysis. From the data "
            "provided (2022 age pyramid and the change across three age groups: under 25, "
-           "25-64 and 65+, between 1999, 2022 and the 2050 projection), write an "
-           "analytical and objective summary of strictly 3 to 4 sentences for the "
-           "territory profile. Highlight the key dynamics: ageing, share of working-age "
-           "population, youth. Reply with the summary only, no title or preamble."),
+           "25-64 and 65+, between 1999, 2022 and the 2050 projection), write a CONCISE "
+           "analytical and objective summary of 2 to 3 short sentences (350 characters "
+           "maximum, space is limited) for the territory profile. Highlight the key "
+           "dynamics: ageing, share of working-age population, youth. Reply with the "
+           "summary only, no title or preamble."),
     "pt": ("Age como especialista em análise territorial e demográfica. A partir dos "
            "dados fornecidos (pirâmide etária em 2022 e evolução de três faixas etárias: "
            "menos de 25 anos, 25-64 anos e 65 anos ou mais, entre 1999, 2022 e a "
-           "projeção 2050), redige uma síntese analítica e objetiva estritamente entre 3 "
-           "e 4 frases para o retrato do território. Destaca as dinâmicas-chave: "
-           "envelhecimento, peso dos ativos, juventude. Responde apenas com a síntese."),
+           "projeção 2050), redige uma síntese analítica e objetiva, CONCISA, em 2 a 3 "
+           "frases curtas (350 caracteres no máximo, o espaço é limitado) para o retrato "
+           "do território. Destaca as dinâmicas-chave: envelhecimento, peso dos ativos, "
+           "juventude. Responde apenas com a síntese."),
 }
 
 
@@ -58,18 +61,31 @@ _SYS_REFORMULE = {
            "On te donne un constat factuel déjà chiffré. Reformule-le de façon fluide, "
            "professionnelle et éditoriale, en 1 à 2 phrases. IMPÉRATIF : conserve EXACTEMENT "
            "les mêmes chiffres, pourcentages, unités, noms et le même sens ; n'ajoute aucune "
-           "valeur, n'en retire aucune, n'en invente aucune, ne fais aucun calcul. Réponds "
-           "uniquement par la reformulation, sans guillemets, sans titre ni préambule."),
+           "valeur, n'en retire aucune, n'en invente aucune, ne fais aucun calcul. Quand le "
+           "constat compare à une moyenne ou une référence, présente-la comme une VALEUR "
+           "(« la moyenne régionale est de X % », « la moyenne régionale (X %) »), JAMAIS "
+           "comme un écart : n'écris jamais « supérieur/inférieur de X % » ni « dépasse de "
+           "X % » ni « d'environ X % » après un verbe de comparaison, car cela se lirait "
+           "comme un écart alors que X est la valeur de référence. Réponds uniquement par "
+           "la reformulation, sans guillemets, sans titre ni préambule."),
     "en": ("You are an expert in territorial analysis writing a territory profile. You are "
            "given a factual, already-quantified statement. Rephrase it fluently and "
            "editorially in 1 to 2 sentences. CRITICAL: keep EXACTLY the same figures, "
            "percentages, units, names and meaning; do not add, remove or invent any value, "
-           "and do no arithmetic. Reply with the rephrasing only, no quotes, title or preamble."),
+           "and do no arithmetic. When the statement compares to an average or reference, "
+           "present it as a VALUE ('the regional average is X%', 'the regional average "
+           "(X%)'), NEVER as a gap: never write 'higher/lower by X%' or 'exceeds by X%', "
+           "since X is the reference value, not a difference. Reply with the rephrasing "
+           "only, no quotes, title or preamble."),
     "pt": ("És um especialista em análise territorial que redige um retrato de território. "
            "Recebes uma constatação factual já quantificada. Reformula-a de forma fluida e "
            "editorial, em 1 a 2 frases. IMPERATIVO: mantém EXATAMENTE os mesmos números, "
            "percentagens, unidades, nomes e sentido; não acrescentes, não retires nem "
-           "inventes nenhum valor. Responde apenas com a reformulação, sem título nem preâmbulo."),
+           "inventes nenhum valor. Quando a constatação compara com uma média ou referência, "
+           "apresenta-a como VALOR («a média regional é de X %», «a média regional (X %)»), "
+           "NUNCA como diferença: nunca escrevas «superior/inferior em X %» nem «de cerca de "
+           "X %», pois X é o valor de referência. Responde apenas com a reformulação, sem "
+           "título nem preâmbulo."),
 }
 
 

@@ -492,11 +492,14 @@ def _c_pop1(ctx):
                       "html": "Commentaire : synthèse de repli (IA souveraine indisponible "
                               "lors de la génération). Régénérer IA réveillée pour le texte éditorial."})
     blocs += [
-        {"classe": "commentaire c-haut", "style": "grid-column:4/10; grid-row:7/10;",
+        # Commentaire IA : 4 lignes (7/11) au lieu de 3 ; la synthèse éditoriale souveraine
+        # est un peu plus longue que l'ancien texte formule, cette hauteur évite le
+        # chevauchement avec la phrase de synthèse (le prompt borne aussi la longueur).
+        {"classe": "commentaire c-haut", "style": "grid-column:4/10; grid-row:7/11;",
          "html": _h.escape(ctx.get("commentaire_ia", ""))},
-        {"classe": "commentaire c-haut", "style": "grid-column:4/10; grid-row:10/13;",
+        {"classe": "commentaire c-haut", "style": "grid-column:4/10; grid-row:11/14;",
          "html": _h.escape(_stats_pop_2022(pop))},
-        {"classe": "graphe", "style": "grid-column:4/10; grid-row:13/22;",
+        {"classe": "graphe", "style": "grid-column:4/10; grid-row:14/22;",
          "html": charts.courbes_multiples(pop["annees"][:5], series)},
     ]
     return blocs

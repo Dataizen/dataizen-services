@@ -63,15 +63,15 @@ def _resoudre(niveau, code):
 @app.get("/portrait", response_class=HTMLResponse)
 def portrait(niveau: str, code: str):
     _resoudre(niveau, code)
-    ia.prechauffer()  # le GPU chauffe pendant le calcul des indicateurs
+    ia.prechauffer(detail=f"{referentiel.nom(niveau, code)} · {niveau}")  # chauffe + attribue /gpu
     return rendu.construire(niveau, code, mode="web")
 
 
 @app.get("/pdf")
 def portrait_pdf(niveau: str, code: str):
     _resoudre(niveau, code)
-    ia.prechauffer()
     nom = referentiel.nom(niveau, code)
+    ia.prechauffer(detail=f"{nom} · {niveau}")
     html = rendu.construire(niveau, code, mode="pdf")
     out = config.SORTIE / f"Portrait_{niveau}_{code}.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)

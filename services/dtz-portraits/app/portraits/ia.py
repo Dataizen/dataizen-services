@@ -184,12 +184,42 @@ def statut():
     }
 
 
-def prechauffer():
+def _signaler_gpu(source, detail=None):
+    """Signale à dtz-rag que portraits a sollicité le GPU, pour que la raison apparaisse
+    dans la page /gpu de la forge (dtz-portraits parle au gpu-controller en direct, donc
+    dtz-rag ne la voit pas autrement). Best effort, en tâche de fond, jamais bloquant."""
+    if not (config.RAG_EVENT_URL and config.RAG_WEBHOOK_TOKEN):
+        return
+
+    def _run():
+        try:
+            corps = json.dumps({
+                "source": source,
+                "instance": config.INSTANCE_NAME or None,
+                "detail": detail,
+            }).encode("utf-8")
+            req = urllib.request.Request(
+                config.RAG_EVENT_URL, data=corps, method="POST",
+                headers={"Content-Type": "application/json",
+                         "X-Dtz-Token": config.RAG_WEBHOOK_TOKEN})
+            urllib.request.urlopen(req, timeout=8).read()
+        except Exception as e:  # noqa: BLE001 - best effort, on ignore
+            log.info("signalement GPU à dtz-rag échoué : %s", e)
+    threading.Thread(target=_run, daemon=True).start()
+
+
+def prechauffer(detail=None):
     """Lance, en tâche de fond et sans bloquer, un petit appel pour réveiller le GPU
     pendant que le portrait se calcule. À appeler tôt (ex. à l'ouverture du picker
-    ou au début de la génération). Sans effet si l'IA n'est pas configurée."""
+    ou au début de la génération). Sans effet si l'IA n'est pas configurée.
+
+    `detail` : si fourni (une génération réelle de portrait), on signale aussi la
+    sollicitation à dtz-rag pour l'attribuer dans la page /gpu. Les préchauffages sans
+    territoire (ouverture du picker) ne sont pas signalés, pour ne pas noyer la liste."""
     if not config.IA_ACTIVE:
         return
+    if detail:
+        _signaler_gpu("portrait de territoire", detail)
 
     def _run():
         try:

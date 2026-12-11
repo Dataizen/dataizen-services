@@ -65,6 +65,16 @@ IA_WAIT_S = int(os.environ.get("PORTRAITS_IA_WAIT_S", "120"))
 # vite sur la formule déterministe plutôt que d'attendre à chaque bloc (cf. rendu._edito).
 IA_EDITO_WAIT_S = int(os.environ.get("PORTRAITS_IA_EDITO_WAIT_S", "25"))
 
+# Signalement des sollicitations GPU à dtz-rag, pour la page /gpu de la forge.
+# dtz-portraits parle au gpu-controller EN DIRECT : sans ce signalement, ses réveils
+# comptent dans la durée d'allumage mais n'apparaissent pas dans la liste des raisons
+# (seules celles qui passent par dtz-rag y figurent). Best effort, jamais bloquant.
+# Non configuré (URL ou jeton absent) -> on ne signale pas, le reste fonctionne.
+RAG_URL = (os.environ.get("RAG_INTERNAL_URL") or "").rstrip("/")   # ex. http://dtz-rag:8000
+RAG_EVENT_URL = (RAG_URL + "/gpu/event") if RAG_URL else ""
+RAG_WEBHOOK_TOKEN = os.environ.get("RAG_WEBHOOK_TOKEN", "")
+INSTANCE_NAME = os.environ.get("INSTANCE_NAME", "")               # instance d'origine (attribution)
+
 # Palette reprise à l'identique du classeur (VBA + remplissages de cellules).
 COULEURS = {
     "bleu_nuit": "#0D2D52",     # bande thématique (FF0D2D52)

@@ -108,6 +108,24 @@ async def gpu_wake(x_dtz_token: str = Header(default=""),
         raise HTTPException(status_code=502, detail=f"réveil GPU échoué : {str(e)[:120]}")
 
 
+class GpuEvent(BaseModel):
+    source: str                       # libellé de la raison (ex. « génération portrait (PDF) »)
+    instance: str | None = None
+    detail: str | None = None
+    user_email: str | None = None
+
+
+@app.post("/gpu/event")
+async def gpu_event(body: GpuEvent, x_dtz_token: str = Header(default="")):
+    """Journalise une sollicitation du GPU venue d'un AUTRE service de la stack (ex.
+    dtz-portraits, qui parle au gpu-controller en direct). Protégé par jeton. Sert à
+    attribuer, dans la page /gpu de la forge, les réveils qui ne passent pas par dtz-rag."""
+    _check_webhook(x_dtz_token)
+    await usage.record_event(body.source or "service externe", instance=body.instance or None,
+                             detail=body.detail or None, user_email=body.user_email or None)
+    return {"logged": True}
+
+
 # --- Passerelle OpenAI-compatible pour l'IA native de Directus (settings/ai) ---
 # Directus (et tout client OpenAI-compat) parle à /v1/chat/completions. On traduit vers
 # l'endpoint ollama NATIF avec think=false : c'est le SEUL moyen d'obtenir un contenu non
